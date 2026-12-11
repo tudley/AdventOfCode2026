@@ -104,9 +104,6 @@ def forest_string_to_2d_array(forest: str)-> Forest:
 
 def is_tree(forest: Forest, x: int, y = int)-> bool:
     try:
-        # whole_row = 
-        # row_as_string = 
-
         position = forest[y][x]
     # except OSError as e:
     except Exception as e:
@@ -118,23 +115,49 @@ def is_tree(forest: Forest, x: int, y = int)-> bool:
             return True
 
 def bottom_corner_trees_exist(forest: Forest, row_of_top_trees: int, top_left_tree_col: int, top_right_tree_col: int)-> bool:
-    # calculate which row to look in 
+    
+    # Calculate which row to look in 
     side_length = top_right_tree_col - top_left_tree_col
     target_row = row_of_top_trees + side_length
+
+    # Check both corner positions
     bottom_left_corner_tree = is_tree(forest, target_row, top_right_tree_col)
     bottom_right_corner_tree = is_tree(forest, target_row, top_left_tree_col)
+    
+    # Return existence of trees
     if bottom_left_corner_tree and bottom_right_corner_tree:
         return True
     else:
         return False
 
+def bottom_corner_trees_exist_extra_planes():
+    pass
+
 def find_tree_squares(forest: Forest, row: int, col: int, width: int,) -> int:
     tree_squares_found = 0
-    # continue until the end of the row
+    # Consider each subsequent entry in the row
     for i in range(col + 1, width): # Look for more trees in the remainder of the row
         if is_tree(forest, row, i): # if a tree is located
             if bottom_corner_trees_exist(forest, row, col, i):
                 tree_squares_found += 1
+    return tree_squares_found
+
+def find_tree_squares_multiple_planes(forest: Forest, row: int, col: int, width: int, height: int) -> int:
+    tree_squares_found = 0
+
+    
+    # Consider each subsequent entry in the row
+    for j in range(height):
+        for i in range(width): # Look for more trees in the remainder of the row
+            if not ((j == row) and (i == col)):
+                if is_tree(forest, j, i): # if a tree is located
+                    if bottom_corner_trees_exist(
+                        forest=forest, 
+                        row, 
+                        col, 
+                        i
+                    ):
+                        tree_squares_found += 1
     return tree_squares_found
 
 
@@ -147,6 +170,7 @@ def count_tree_squares(raw_forest: str) -> int:
 
     # count the tree squares 
     found_squares = 0
+
     for j in range(height): # each row
         for i in range(width): # each entry on the row
             if is_tree(forest, j, i): # tree exists
@@ -154,6 +178,9 @@ def count_tree_squares(raw_forest: str) -> int:
                 found_squares += new_squares
 
     return found_squares
+
+def rotate_plane(forest: Forest, step):
+
 
 if __name__ == "__main__":
     from input import forest
