@@ -116,8 +116,32 @@ def is_tree(forest: Forest, x: int, y = int)-> bool:
         case "#":
             return True
 
-def is_square(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> bool:
+def all_sides_equal(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> bool:
+    # is every side of equal length?
+    side_1_length = math.hypot(p1, p2) 
+    side_2_length = math.hypot(p2, p3)
+    side_3_length = math.hypot(p3, p4)
+    side_4_length = math.hypot(p4, p1)
+
+    if side_1_length == side_2_length == side_3_length == side_4_length:
+        return True
+    else:
+        return False
+
+def all_angles_90(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> bool:
+    angle_1 = math.tan()
+    
     pass
+
+def is_square(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> bool:
+
+    # is every side of equal length?
+    side_1_length = math.hypot(p1, p2) 
+    side_2_length = math.hypot(p2, p3)
+    side_3_length = math.hypot(p3, p4)
+    side_4_length = math.hypot(p4, p1)
+
+
 
 def find_next_tree(forest, x_start, y_start, width, height):
     try:
