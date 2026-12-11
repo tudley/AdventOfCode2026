@@ -87,6 +87,7 @@ forest_five_and_thirty_squares = [
 
 
 from typing import List, Literal, TypeAlias
+import math
 
 type Position = Literal[".", "#"]
 type Row = List[Position]
@@ -130,9 +131,28 @@ def bottom_corner_trees_exist(forest: Forest, row_of_top_trees: int, top_left_tr
     else:
         return False
 
-def bottom_corner_trees_exist_extra_planes():
-    pass
+def calculate_offset_side_length(
+        top_left_x, 
+        top_left_y, 
+        top_right_x, 
+        top_right_y
+    ) -> int
 
+    return math.hypot((top_left_x, top_left_y), (top_right_x, top_right_y))
+
+def bottom_corner_trees_exist_extra_planes(
+        forest: Forest, 
+        top_left_x: int,
+        top_lefty_y: int,
+        top_right_x: int,
+        top_right_y: int
+):
+    # work out offset/plane
+    x_offset = 
+    y_offset = 
+    side_length = calculate_offset_side_length(top_left_x, top_lefty_y, top_right_x, top_right_y)
+
+    
 def find_tree_squares(forest: Forest, row: int, col: int, width: int,) -> int:
     tree_squares_found = 0
     # Consider each subsequent entry in the row
@@ -144,18 +164,17 @@ def find_tree_squares(forest: Forest, row: int, col: int, width: int,) -> int:
 
 def find_tree_squares_multiple_planes(forest: Forest, row: int, col: int, width: int, height: int) -> int:
     tree_squares_found = 0
-
-    
     # Consider each subsequent entry in the row
     for j in range(height):
         for i in range(width): # Look for more trees in the remainder of the row
             if not ((j == row) and (i == col)):
                 if is_tree(forest, j, i): # if a tree is located
-                    if bottom_corner_trees_exist(
-                        forest=forest, 
-                        row, 
-                        col, 
-                        i
+                    if bottom_corner_trees_exist_extra_planes(
+                        forest=forest,
+                        top_left_x=col,
+                        top_lefty_y=row,
+                        top_right_x=i,
+                        top_right_y=j,
                     ):
                         tree_squares_found += 1
     return tree_squares_found
@@ -174,7 +193,8 @@ def count_tree_squares(raw_forest: str) -> int:
     for j in range(height): # each row
         for i in range(width): # each entry on the row
             if is_tree(forest, j, i): # tree exists
-                new_squares = find_tree_squares(forest, j, i, width)
+                # new_squares = find_tree_squares(forest, j, i, width)
+                new_squares = find_tree_squares_multiple_planes(forest, j, i, width)
                 found_squares += new_squares
 
     return found_squares
