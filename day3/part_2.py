@@ -128,18 +128,32 @@ def all_sides_equal(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordina
     else:
         return False
 
+def get_angle(p1, p2) -> float:
+    dx = p2[0] - p1[0]
+    dy = p2[1] - p1[1]
+    radians = abs(math.atan2(dy, dx))
+    return radians
+
+
 def all_angles_90(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> bool:
-    angle_1 = math.tan()
-    
-    pass
+    angle_1 = get_angle(p1, p2)
+    angle_2 = get_angle(p2, p3)
+    angle_3 = get_angle(p3, p4)
+    angle_4 = get_angle(p4, p1)
+
+    if angle_1 == angle_2 == angle_3 == angle_4:
+        return True
+    else:
+        return False
+
 
 def is_square(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> bool:
 
     # is every side of equal length?
-    side_1_length = math.hypot(p1, p2) 
-    side_2_length = math.hypot(p2, p3)
-    side_3_length = math.hypot(p3, p4)
-    side_4_length = math.hypot(p4, p1)
+    if all_sides_equal(p1, p2, p3, p4):
+        if all_angles_90(p1, p2, p3, p4):
+            return True
+    return False
 
 
 
