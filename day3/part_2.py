@@ -113,50 +113,51 @@ def is_tree(forest: Forest, x: int, y = int)-> bool:
         case "#":
             return True
 
-def all_sides_equal(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> bool:
-    """Is every side of equal length?"""
-    side_1_length = math.dist(p1, p2) 
-    side_2_length = math.dist(p2, p4) 
-    side_3_length = math.dist(p4, p3) 
-    side_4_length = math.dist(p3, p1) 
-    if side_1_length == side_2_length == side_3_length == side_4_length:
-        return True
-    else:
-        return False
 
-def get_angle(p1, p2) -> float:
-    """Returns the angle"""
-    dx = p2[0] - p1[0]
-    dy = p2[1] - p1[1]
-    radians = abs(math.atan2(dy, dx))
-    return radians
+def dot_product(v1: Coordinate, v2: Coordinate) -> int:
+    return (v1[0] * v2[0]) + (v1[1] * v2[1])
 
-def is_right_angle(a: Coordinate, b: Coordinate, c: Coordinate) -> bool:
-    """Checks if the angle at corner 'b' (formed by a-b and b-c) is 90 degrees"""
-    v1_x, v1_y = a[0] - b[0], a[1] - b[1]
-    v2_x, v2_y = c[0] - b[0], c[1] - b[1]
-    
-    dot_product = (v1_x * v2_x) + (v1_y * v2_y)
-    return math.isclose(dot_product, 0.0, abs_tol=1e-9)
+def find_all_connecting_lines(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> list[Coordinate]:
+    l12 = p2 - p1
+    l13 = p3 - p1
+    l14 = p4 - p1
+    l23 = p3 - p2
+    l24 = p4 - p2
+    l34 = p4 - p3
+    return [l12, l13, l14, l23, l24, l34] 
 
-def all_angles_90(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> bool:
-    """Check all 4 corners in perimeter order: p1 -> p2 -> p4 -> p3"""
-    all_angles_are_90 =  (is_right_angle(p3, p1, p2) and
-            is_right_angle(p1, p2, p4) and
-            is_right_angle(p2, p4, p3) and
-            is_right_angle(p4, p3, p1))
-    if all_angles_are_90:
-        return True
-    else:
-        return False
+def ensure_3_pairs_of_perpendicular_lines(lines):
+    perpendicular_lines = []
+    for i in range(len(lines)):
+        line_1 = lines[i]
+        for j in range(i + 1, len(lines)):
+            line_2 = lines(j)
+            product = dot_product(i, j)
+            if product == 0:
+                perpendicular_lines.append((line_1, line_2))
+
+
+def ensure_4_equal_line_lengths(lines):
+    magnitudes = {}
+    for line in lines:
+        magnitude = dot_product(line, line)
+        if magnitude not in magnitudes.keys():
+            magnitudes[magnitude] = 1
+        else:
+            magnitudes[magnitude] += 1
+    for value in magnitudes.values:
+        if value == 3:
+            return True
 
 
 def is_square(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> bool:
     """is every side of equal length?"""
-    if all_sides_equal(p1, p2, p3, p4):
-        if all_angles_90(p1, p2, p3, p4):
+    lines = find_all_connecting_lines(p1, p2, p3, p4)
+
+    if ensure_4_equal_line_lengths(lines):
+        if ensure_3_pairs_of_perpendicular_lines(lines):
             return True
-    return False
+
 
 def find_next_tree(forest: Forest, x_start: int, y_start: int, width: int, height: int) -> Coordinate:
     """
