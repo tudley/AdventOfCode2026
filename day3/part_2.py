@@ -116,8 +116,8 @@ def is_tree(forest: Forest, x: int, y = int)-> bool:
         case "#":
             return True
 
-def dot_product(v1: Coordinate, v2: Coordinate) -> int:
-    return (v1[0] * v2[0]) + (v1[1] * v2[1])
+def dot_product(l1: Line, l2: Line) -> int:
+    return (l1["vector"][0] * l2["vector"][0]) + (l1["vector"][1] * l2["vector"][1])
 
 def subtract_vectors(v1: Coordinate, v2: Coordinate) -> Coordinate:
     return (v1[0] - v2[0], v1[1] - v2[1])
@@ -135,54 +135,82 @@ def make_line(p1: Coordinate, p2: Coordinate) -> Line:
         "magnitude": magnitude 
     }
 
-def find_all_connecting_lines(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> list[Coordinate]:
+def find_all_connecting_lines(
+        # p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate,
+        points: tuple[Coordinate, Coordinate, Coordinate, Coordinate]
+        ) -> list[Line]:
 
-    def sort_by_length(l1: Line, l2: Line)-> Line:
-        return l1.get("magnitude") > l2.get("magnitude")
+
+    lines = []
+    for i in range(len(points)):
+        for j in range(i+1, len(points)):
+            if not points[j]:
+                continue
+            line = make_line(points[i], points[j])
+            lines.append(line)
     
-    l12 = make_line(p2, p1)
-    l13 = make_line(p3, p1)
-    l14 = make_line(p4, p1)
-    l23 = make_line(p3, p2)
-    l24 = make_line(p4, p2)
-    l34 = make_line(p4, p3)
-    lines = [l12, l13, l14, l23, l24, l34].sort(sort_by_length)
-    return lines
+    sorted_lines = sorted(lines, key=lambda line: line["magnitude"])
+    return sorted_lines
+
+    # l12 = make_line(p2, p1)
+    # l13 = make_line(p3, p1)
+    # l14 = make_line(p4, p1)
+    # l23 = make_line(p3, p2)
+    # l24 = make_line(p4, p2)
+    # l34 = make_line(p4, p3)
+    
+    # lines = [l12, l13, l14, l23, l24, l34].sort(sort_by_length)
+    # return lines
 
 
-def ensure_4_pairs_of_perpendicular_lines(lines):
-    print(lines)
-    perpendicular_lines = set()
-    for i in range(len(lines)):
-        line_1 = lines[i]
-        for j in range(i + 1, len(lines)):
-            line_2 = lines[j]
-            product = dot_product(lines[i], lines[j])
-            if product == 0:
-                perpendicular_lines.add(tuple(sorted((line_1, line_2))))
-    print("perpendicular lines counted")
-    print(perpendicular_lines)
-    if len(perpendicular_lines) == 3:
+def verify_angles(lines: List[Line]):
+    # print(lines)
+    # perpendicular_lines = set()
+    # for i in range(len(lines)):
+    #     line_1 = lines[i]
+    #     for j in range(i + 1, len(lines)):
+    #         line_2 = lines[j]
+    #         product = dot_product(lines[i], lines[j])
+    #         if product == 0:
+    #             perpendicular_lines.add(tuple(sorted((line_1, line_2))))
+    # print("perpendicular lines counted")
+    # print(perpendicular_lines)
+    # if len(perpendicular_lines) == 3:
+    #     return True
+    # else:
+    #     return False
+
+    perpendicular_angles = 0
+    for i in range(4):
+        for j in range(i+1, 4):
+            angle = dot_product(lines[i], lines[j])
+            if angle == 0:
+                perpendicular_angles += 1
+
+    if perpendicular_angles == 4:
         return True
     else:
         return False
 
 
-def ensure_4_equal_line_lengths(lines: List[Line]):
-    # Ensure first 4 are the same and last 2 are the same
-    # first four equal
-    if [line == lines[0] for line in lines[:3]]:
-        if [line == lines[4] for line in lines[3:]]:
+def verify_line_lengths(lines: list[Line]):
+
+    # First four magnitudes must be equal
+    if all(line["magnitude"] == lines[0]["magnitude"] for line in lines[:4]):
+
+        # Last two magnitudes must be equal
+        if lines[4]["magnitude"] == lines[5]["magnitude"]:
             return True
+
     return False
 
 
 
 def is_square(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> bool:
     """is every side of equal length?"""
-    lines = find_all_connecting_lines(p1, p2, p3, p4)
-    if ensure_4_equal_line_lengths(lines):
-        if ensure_4_pairs_of_perpendicular_lines(lines):
+    lines = find_all_connecting_lines([p1, p2, p3, p4])
+    if verify_line_lengths(lines):
+        if verify_angles(lines):
             return True
 
 
@@ -215,7 +243,7 @@ def find_all_trees(forest):
             i = next_tree[0] + 1
             j = next_tree[1]
 
-def find_all_combinations_of_four(all_trees):
+def find_squares(all_trees):
     tree_combinations: set = set()
     for t1 in range(len(all_trees)): # Loop through each tree as our first tree
         for t2 in range(t1 + 1, len(all_trees)): # Loop through each other tree for our second
@@ -347,12 +375,18 @@ if __name__ == "__main__":
         ..#....""",
 
     ]
-    enhanced_forest_5_then_thirty_squares = [
+    enhanced_forest_6_5_then_196_squares = [
 """#.#.#
 .....
 #.#.#
 .....
 #.#.#""",
+
+"""#.###
+.##.#
+##.##
+.#.#.
+.##.#""",
 
 """#####
 #####
@@ -363,14 +397,14 @@ if __name__ == "__main__":
     ]
     # forest = forests_one_square_four_qty[0] 
     # forest = forest_five_and_thirty_squares[1]
-    # forest = enhanced_forests_one_square[0]
-    forest = enhanced_forest_5_then_thirty_squares[1]
+    # forest = enhanced_forests_one_square[2]
+    forest = enhanced_forest_6_5_then_196_squares[2]
     # tree_squares = count_tree_squares(forest)
 
     formatted_forest = forest_string_to_2d_array(forest)
     all_trees = find_all_trees(formatted_forest)
-    all_four_tree_combinations = find_all_combinations_of_four(all_trees)
-    print(len(  ))
-    print(len(all_trees))
+    all_four_tree_combinations = find_squares(all_trees)
+    print(len(all_four_tree_combinations))
+
 
  
