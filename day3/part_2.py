@@ -86,13 +86,16 @@ forest_five_and_thirty_squares = [
 ]
 
 
-from typing import List, Literal, TypeAlias
+from typing import List, Literal, TypeAlias, TypedDict, Dict
 import math
 
 type Position = Literal[".", "#"]
 type Row = List[Position]
 type Forest = List[Row]
 type Coordinate = tuple[int, int]
+class Line(TypedDict):
+    vector: tuple[int, int]
+    magnitude: int
 
 def forest_string_to_2d_array(forest: str)-> Forest:
     """Turn string and newlines into array of strings"""
@@ -113,49 +116,73 @@ def is_tree(forest: Forest, x: int, y = int)-> bool:
         case "#":
             return True
 
-
 def dot_product(v1: Coordinate, v2: Coordinate) -> int:
     return (v1[0] * v2[0]) + (v1[1] * v2[1])
 
-def find_all_connecting_lines(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> list[Coordinate]:
-    l12 = p2 - p1
-    l13 = p3 - p1
-    l14 = p4 - p1
-    l23 = p3 - p2
-    l24 = p4 - p2
-    l34 = p4 - p3
-    return [l12, l13, l14, l23, l24, l34] 
+def subtract_vectors(v1: Coordinate, v2: Coordinate) -> Coordinate:
+    return (v1[0] - v2[0], v1[1] - v2[1])
 
-def ensure_3_pairs_of_perpendicular_lines(lines):
-    perpendicular_lines = []
+def get_magnitude(p1: Coordinate, p2: Coordinate)-> int:
+    dx, dy = p1[0] - p2[0], p1[1] - p2[1]
+    mag = dx**2 + dy**2
+    return mag
+
+def make_line(p1: Coordinate, p2: Coordinate) -> Line:
+    vector = subtract_vectors(p2, p1)
+    magnitude = get_magnitude(p1, p2)
+    return {
+        "vector": vector,
+        "magnitude": magnitude 
+    }
+
+def find_all_connecting_lines(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> list[Coordinate]:
+
+    def sort_by_length(l1: Line, l2: Line)-> Line:
+        return l1.get("magnitude") > l2.get("magnitude")
+    
+    l12 = make_line(p2, p1)
+    l13 = make_line(p3, p1)
+    l14 = make_line(p4, p1)
+    l23 = make_line(p3, p2)
+    l24 = make_line(p4, p2)
+    l34 = make_line(p4, p3)
+    lines = [l12, l13, l14, l23, l24, l34].sort(sort_by_length)
+    return lines
+
+
+def ensure_4_pairs_of_perpendicular_lines(lines):
+    print(lines)
+    perpendicular_lines = set()
     for i in range(len(lines)):
         line_1 = lines[i]
         for j in range(i + 1, len(lines)):
-            line_2 = lines(j)
-            product = dot_product(i, j)
+            line_2 = lines[j]
+            product = dot_product(lines[i], lines[j])
             if product == 0:
-                perpendicular_lines.append((line_1, line_2))
+                perpendicular_lines.add(tuple(sorted((line_1, line_2))))
+    print("perpendicular lines counted")
+    print(perpendicular_lines)
+    if len(perpendicular_lines) == 3:
+        return True
+    else:
+        return False
 
 
-def ensure_4_equal_line_lengths(lines):
-    magnitudes = {}
-    for line in lines:
-        magnitude = dot_product(line, line)
-        if magnitude not in magnitudes.keys():
-            magnitudes[magnitude] = 1
-        else:
-            magnitudes[magnitude] += 1
-    for value in magnitudes.values:
-        if value == 3:
+def ensure_4_equal_line_lengths(lines: List[Line]):
+    # Ensure first 4 are the same and last 2 are the same
+    # first four equal
+    if [line == lines[0] for line in lines[:3]]:
+        if [line == lines[4] for line in lines[3:]]:
             return True
+    return False
+
 
 
 def is_square(p1: Coordinate, p2: Coordinate, p3: Coordinate, p4: Coordinate) -> bool:
     """is every side of equal length?"""
     lines = find_all_connecting_lines(p1, p2, p3, p4)
-
     if ensure_4_equal_line_lengths(lines):
-        if ensure_3_pairs_of_perpendicular_lines(lines):
+        if ensure_4_pairs_of_perpendicular_lines(lines):
             return True
 
 
@@ -336,14 +363,14 @@ if __name__ == "__main__":
     ]
     # forest = forests_one_square_four_qty[0] 
     # forest = forest_five_and_thirty_squares[1]
-    # forest = enhanced_forests_one_square[3]
+    # forest = enhanced_forests_one_square[0]
     forest = enhanced_forest_5_then_thirty_squares[1]
     # tree_squares = count_tree_squares(forest)
 
     formatted_forest = forest_string_to_2d_array(forest)
     all_trees = find_all_trees(formatted_forest)
     all_four_tree_combinations = find_all_combinations_of_four(all_trees)
-    print(len(all_four_tree_combinations))
+    print(len(  ))
     print(len(all_trees))
 
  
